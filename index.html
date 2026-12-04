@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff4f8">
+<title>Для тебя</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;600;700&family=Marck+Script&display=swap');
+:root{--pink:#e98eae;--deep:#c94f7d;--pale:#fff2f7;--ink:#704557}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:'Comfortaa',sans-serif;background:radial-gradient(circle at 10% 10%,#ffe3ee 0,transparent 28%),radial-gradient(circle at 90% 25%,#ffeaf2 0,transparent 25%),linear-gradient(135deg,#fff 0%,#fff5f8 55%,#ffeaf2 100%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(45deg,transparent,transparent 40px,#efb4c912 40px,#efb4c912 42px);z-index:-1}
+
+/* Снег из сердечек */
+#heart-snow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:hidden}
+.heart-flake{position:absolute;top:-40px;color:#ffb6c1;opacity:0.6;animation:fall linear infinite;user-select:none}
+@keyframes fall{
+  0%{transform:translateY(-10vh) rotate(0deg);opacity:0.8}
+  100%{transform:translateY(110vh) rotate(360deg);opacity:0.2}
+}
+
+header{text-align:center;padding:52px 18px 25px;position:relative;z-index:2}
+.kicker{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:#c47b98}
+h1{font-family:'Marck Script',cursive;font-size:clamp(48px,9vw,82px);font-weight:400;color:var(--deep);margin:8px 0}
+.subtitle{font-size:13px;line-height:1.8;color:#987487;max-width:520px;margin:0 auto}
+.progress-wrap{width:min(420px,82vw);height:6px;border-radius:9px;background:#f6dce6;margin:25px auto 0;overflow:hidden}
+#progress{height:100%;width:0;background:linear-gradient(90deg,#f4b4ca,#cc5d86);transition:width .35s}
+.counter{font-size:11px;color:#b27b92;margin-top:9px}
+
+/* Кнопка открытия, появляющаяся после 100% */
+.open-all-btn {
+  display: none;
+  margin: 18px auto 0;
+  padding: 14px 34px;
+  border: 0;
+  border-radius: 30px;
+  background: linear-gradient(120deg, #f4b7cc, #df7fa2);
+  color: white;
+  font-family: 'Comfortaa', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 7px 18px #df7fa244;
+  transition: transform .2s, box-shadow .2s;
+  animation: pop .4s ease;
+}
+.open-all-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px #df7fa266;
+}
+.open-all-btn.show {
+  display: inline-block;
+}
+
+main{width:min(1000px,92vw);margin:0 auto 70px;position:relative;z-index:2}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{position:relative;border:1px solid #f6d8e4;background:rgba(255,255,255,.82);border-radius:22px;padding:10px 10px 17px;box-shadow:0 10px 28px #b96a8612;cursor:pointer;transition:transform .25s,box-shadow .25s;overflow:hidden;backdrop-filter:blur(5px)}
+.card:hover{transform:translateY(-6px) rotate(-.5deg);box-shadow:0 16px 32px #b96a8626}
+.card .card-visual{width:100%;height:235px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#fff5f9,#ffeef4);border-radius:15px;font-family:'Marck Script',cursive;font-size:64px;color:#e28aae}
+.card h2{font-size:13px;text-align:center;margin:13px 4px 5px;color:#9d5574}
+.card .small{font-size:10px;text-align:center;color:#c18ba1}
+.card.last{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;padding:18px;gap:20px;border:1px solid #edb4c9;background:linear-gradient(120deg,#fff,#fff0f6)}
+.card.last .card-visual{height:300px;font-size:90px;background:linear-gradient(145deg,#fff0f6,#ffe4ee)}
+.card.last h2{font-family:'Marck Script',cursive;font-size:34px;margin:0 0 10px}
+.last-copy{text-align:center;padding:15px}
+.last-copy p{font-size:13px;line-height:1.8;color:#a07186}
+footer{text-align:center;padding:0 15px 40px;color:#bd91a3;font-size:11px;position:relative;z-index:2}
+.modal{position:fixed;inset:0;background:#60334875;display:none;align-items:center;justify-content:center;padding:18px;z-index:5;backdrop-filter:blur(7px)}
+.modal.show{display:flex}
+.letter{position:relative;width:min(570px,100%);max-height:92vh;overflow:auto;background:#fffafd;border:1px solid #f3cbd9;border-radius:28px;padding:20px;box-shadow:0 25px 80px #54263d40;animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.close{position:absolute;right:15px;top:13px;border:0;background:#fbe8ef;color:#a95778;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer}
+.letter .letter-visual{width:100%;height:min(42vh,310px);display:flex;align-items:center;justify-content:center;border-radius:18px;background:linear-gradient(145deg,#fff5f9,#ffeef4);font-family:'Marck Script',cursive;font-size:96px;color:#e28aae}
+.letter h2{text-align:center;color:#bd5b80;font-family:'Marck Script',cursive;font-size:35px;font-weight:400;margin:14px 0 8px}
+.letter p{text-align:center;font-size:14px;line-height:1.9;color:#80576b;margin:8px auto 18px;max-width:440px}
+.next,.answer{border:0;border-radius:30px;padding:13px 22px;font-family:inherit;font-weight:700;cursor:pointer;transition:.2s}
+.next{display:block;margin:12px auto 4px;background:linear-gradient(120deg,#f4b7cc,#df7fa2);color:white;box-shadow:0 7px 18px #df7fa244}
+.next:hover,.answer:hover{transform:translateY(-2px)}
+.answers{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:20px 0 8px}
+.answer.yes{background:#d96f96;color:white;min-width:110px}
+.answer.no{background:#f7e6ed;color:#a56d83;min-width:110px}
+
+/* Стили для тоста в форме сердца */
+.toast{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:22px;background:#5d304775;backdrop-filter:blur(8px);z-index:8}
+.toast.show{display:flex}
+.heart-container{position:relative;width:min(90vw,400px);height:min(90vw,400px);display:flex;align-items:center;justify-content:center;animation:pop .4s ease}
+.heart-shape{position:absolute;inset:0;background:linear-gradient(145deg,#ffb6c1,#ff69b4);clip-path:path('M200,350 C200,350 0,220 0,110 C0,40 70,0 200,100 C330,0 400,40 400,110 C400,220 200,350 200,350 Z');filter:drop-shadow(0 10px 20px rgba(255,105,180,0.4))}
+.heart-text{position:relative;z-index:2;text-align:center;font-family:'Marck Script',cursive;font-size:clamp(20px,5vw,28px);color:#fff;padding:0 40px;line-height:1.5;text-shadow:0 2px 4px rgba(0,0,0,0.2);margin-top:-20px}
+
+/* Модальное окно со 100 языками */
+.languages-modal .letter {
+  max-width: 540px;
+}
+.languages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0 10px;
+  padding: 0 8px;
+}
+.language-item {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #6b3e52;
+  border-bottom: 1px dashed #f3cbd9;
+  padding: 6px 0;
+  text-align: center;
+}
+.language-item:last-child {
+  border-bottom: none;
+}
+.language-item strong {
+  color: #c6537d;
+  font-weight: 600;
+}
+
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card .card-visual{height:180px;font-size:48px}.card.last{grid-template-columns:1fr;gap:4px}.card.last .card-visual{height:230px;font-size:64px}.last-copy{padding:4px 12px 12px}}
+@media(max-width:390px){.grid{gap:9px}.card{padding:7px 7px 12px;border-radius:17px}.card .card-visual{height:150px;font-size:38px}.card h2{font-size:11px}}
+</style>
+</head>
+<body>
+
+<div id="heart-snow"></div>
+
+<header>
+  <div class="kicker">маленькая история для тебя</div>
+  <h1>Валентинки</h1>
+  <p class="subtitle">Каждая открытая валентинка — ещё одно маленькое признание. Нажимай на них по порядку.</p>
+  <div class="progress-wrap"><div id="progress"></div></div>
+  <div class="counter" id="counter">Открыто: 0 из 10</div>
+  <!-- Кнопка "Открыть" появится после 100% -->
+  <button class="open-all-btn" id="openAllBtn">Открыть</button>
+</header>
+<main><section class="grid" id="grid"></section></main>
+<footer>сделано с теплом и немного с волнением</footer>
+
+<!-- Модалка для обычных карточек -->
+<div class="modal" id="modal" aria-modal="true" role="dialog">
+  <div class="letter">
+    <button class="close" id="close" aria-label="Закрыть">×</button>
+    <div class="letter-visual" id="letterVisual"></div>
+    <h2 id="letterTitle"></h2>
+    <p id="letterMessage"></p>
+    <div id="letterActions"></div>
+  </div>
+</div>
+
+<!-- Тост в форме сердца -->
+<div class="toast" id="toast">
+  <div class="heart-container">
+    <div class="heart-shape"></div>
+    <div class="heart-text">
+      Уррра! тогда жду в воскресенье 15:30 в парке на Ленина не опаздывай :3
+    </div>
+  </div>
+</div>
+
+<!-- Модалка со 100 языками -->
+<div class="modal languages-modal" id="languagesModal" aria-modal="true" role="dialog">
+  <div class="letter">
+    <button class="close" id="closeLanguages" aria-label="Закрыть">×</button>
+    <h2 style="margin-top:10px;">100 признаний</h2>
+    <div class="languages-list" id="languagesList"></div>
+    <button class="next" id="closeLanguagesBtn" style="margin-top:16px;">Закрыть</button>
+  </div>
+</div>
+
+<script>
+// ===== СПИСОК 100 ЯЗЫКОВ =====
+const loveTranslations = [
+  "Русский: Я тебя люблю",
+  "Английский: I love you",
+  "Французский: Je t'aime",
+  "Немецкий: Ich liebe dich",
+  "Испанский: Te quiero",
+  "Итальянский: Ti amo",
+  "Португальский: Eu te amo",
+  "Китайский: 我爱你 (Wǒ ài nǐ)",
+  "Японский: 愛してる (Aishiteru)",
+  "Корейский: 사랑해 (Saranghae)",
+  "Арабский: أحبك (Uhibbuka)",
+  "Хинди: मैं तुमसे प्यार करता हूँ (Main tumse pyar karta hoon)",
+  "Турецкий: Seni seviyorum",
+  "Польский: Kocham cię",
+  "Украинский: Я тебе кохаю",
+  "Белорусский: Я цябе кахаю",
+  "Греческий: Σ'αγαπώ (S'agapo)",
+  "Шведский: Jag älskar dig",
+  "Норвежский: Jeg elsker deg",
+  "Датский: Jeg elsker dig",
+  "Финский: Rakastan sinua",
+  "Исландский: Ég elska þig",
+  "Нидерландский: Ik hou van je",
+  "Чешский: Miluji tě",
+  "Словацкий: Ľúbim ťa",
+  "Венгерский: Szeretlek",
+  "Румынский: Te iubesc",
+  "Болгарский: Обичам те",
+  "Сербский: Волим те (Volim te)",
+  "Хорватский: Volim te",
+  "Словенский: Ljubim te",
+  "Литовский: Aš tave myliu",
+  "Латышский: Es tevi mīlu",
+  "Эстонский: Ma armastan sind",
+  "Иврит: אני אוהב אותך (Ani ohev otach)",
+  "Персидский: دوستت دارم (Dooset daram)",
+  "Урду: مجھے تم سے پیار ہے (Mujhe tum se pyar hai)",
+  "Бенгальский: আমি তোমাকে ভালোবাসি (Ami tomake bhalobashi)",
+  "Тамильский: நான் உன்னை காதலிக்கிறேன் (Naan unnai kaadhalikkiren)",
+  "Телугу: నేను నిన్ను ప్రేమిస్తున్నాను (Nenu ninnu premistunnanu)",
+  "Малаялам: ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു (Njan ninne snehikkunnu)",
+  "Каннада: ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ (Naanu ninnannu preetisuttene)",
+  "Гуджарати: હું તને પ્રેમ કરું છું (Hun tane prem karu chhun)",
+  "Маратхи: माझं तुझ्यावर प्रेम आहे (Majha tujhyavar prem aahe)",
+  "Панджаби: ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ (Main tainu pyar karda haan)",
+  "Непальский: म तिमीलाई माया गर्छु (Ma timilai maya garchhu)",
+  "Сингальский: මම ඔයාට ආදරෙයි (Mama oyata aadareyi)",
+  "Тайский: ฉันรักคุณ (Chan rak khun)",
+  "Вьетнамский: Anh yêu em",
+  "Индонезийский: Aku cinta kamu",
+  "Малайский: Saya cinta awak",
+  "Тагальский: Mahal kita",
+  "Суахили: Nakupenda",
+  "Зулу: Ngiyakuthanda",
+  "Африкаанс: Ek is lief vir jou",
+  "Йоруба: Mo fẹ́ràn rẹ",
+  "Игбо: Ahụrụ m gị n'anya",
+  "Хауса: Ina son ka",
+  "Амхарский: እኔ እወድሃለሁ (Ine wedihalehu)",
+  "Сомалийский: Waan ku jeclahay",
+  "Мадагаскарский: Tiako ianao",
+  "Филиппинский: Mahal kita",
+  "Маори: Kei te aroha au ki a koe",
+  "Гавайский: Aloha au iā ʻoe",
+  "Самоанский: Ou te alofa ia te oe",
+  "Тонганский: ʻOku ou ʻofa ʻia koe",
+  "Филлипинский: Iniibig kita",
+  "Кхмерский: ខ្ញុំស្រលាញ់អ្នក (Khnhom sralanh anak)",
+  "Лаосский: ຂ້ອຍຮັກເຈົ້າ (Khoi hak chao)",
+  "Бирманский: ငါနင့်ကိုချစ်တယ် (Nga nin ko chit tal)",
+  "Монгольский: Би чамд хайртай (Bi chamd khairtai)",
+  "Тибетский: ང་ཁྱེད་རང་ལ་དགའ་པོ་ཡོད (Nga khyed rang la ga po yod)",
+  "Казахский: Мен сені жақсы көремін",
+  "Киргизский: Мен сени сүйөм",
+  "Узбекский: Men seni sevaman",
+  "Туркменский: Men seni söýýärin",
+  "Таджикский: Ман туро дӯст медорам",
+  "Азербайджанский: Mən səni sevirəm",
+  "Армянский: Ես քեզ սիրում եմ (Yes khez sirum em)",
+  "Грузинский: მე შენ მიყვარხარ (Me shen mikvarxar)",
+  "Осетинский: Æз дæ уарзын",
+  "Чеченский: Ас хьо йоьза",
+  "Ингушский: Аз хьо веза",
+  "Кабардинский: Сэ уэ сф1эш1э",
+  "Адыгейский: Сэ уиныбзэ",
+  "Абхазский: Сара уара схьыбзиоит",
+  "Башкирский: Мин һине яратам",
+  "Татарский: Мин сине яратам",
+  "Чувашский: Эпĕ сана юрататăп",
+  "Марийский: Мый тыйым йӧратем",
+  "Удмуртский: Мон тонэ яратыӥсько",
+  "Коми: Ме тэнӧ радейта",
+  "Карельский: Минä sinuu armastan",
+  "Саамский: Мунн дун а́рмас",
+  "Эсперанто: Mi amas vin",
+  "Латынь: Te amo",
+  "Санскрит: त्वां कामये (Tvāṃ kāmaye)",
+  "Иврит (др.): אהבתי אותך (Ahavti otcha)",
+  "Коптский: Ⲁⲓⲙⲉ ⲙⲙⲟⲕ (Aime mmok)"
+];
+
+// ===== ДАННЫЕ КАРТОЧЕК =====
+const cards = [
+  {"number": 1, "title": "Маленький привет", "message": "Я приготовил(а) для тебя кое-что особенное. Надеюсь, эта маленькая валентинка подарит тебе улыбку.", "visual": "1"},
+  {"number": 2, "title": "Ты — моё солнце", "message": "С тобой даже самый обычный день становится тёплым и светлым. Ты как лучик солнца в моей жизни.", "visual": "2"},
+  {"number": 3, "title": "Твоя улыбка", "message": "Когда ты улыбаешься, мир вокруг становится чуточку добрее. Спасибо, что ты есть.", "visual": "3"},
+  {"number": 4, "title": "Мне нравится в тебе всё", "message": "Мне нравится, как ты думаешь, говоришь, смеёшься. В тебе столько всего прекрасного.", "visual": "4"},
+  {"number": 5, "title": "Время с тобой", "message": "Рядом с тобой время летит незаметно. Каждая минута с тобой — особенная.", "visual": "5"},
+  {"number": 6, "title": "Ты умеешь слушать", "message": "Ты умеешь слушать так, как никто другой. С тобой можно говорить обо всём на свете.", "visual": "6"},
+  {"number": 7, "title": "Твой смех и тишина", "message": "С тобой всегда есть о чём помолчать и посмеяться. Это такое редкое и ценное чувство.", "visual": "7"},
+  {"number": 8, "title": "Твоя энергия", "message": "Ты заряжаешь энергией, даже когда устал(а). Ты — мой личный источник вдохновения.", "visual": "8"},
+  {"number": 9, "title": "Целая вселенная", "message": "Внутри тебя — целая вселенная, и это безумно круто. Мне хочется узнавать тебя всё больше.", "visual": "9"},
+  {"number": 10, "title": "Подарочек", "message": "Привет! Знаю что странно девчонка написала сайт для тебя и т.д и т.п но просто дочитай до конца ладно? Ты мне понравился сразу когда пришёл к нам но как друг потом смотря наблюдая и слушая о тебе я стала понимать что ты нравишься мне я пыталась избавиться от этого думая что так пройдёт ну влюблённость и влюблённость с кем не бывает но каждый раз смотря на тебя оно становилось всё сильнее и сильнее я смотрела как ты смеёшься разговариваешь смотришь и просто залипала мне было хорошо просто когда я смотрю на тебя я понимаю что мне ничего не светит и что ты не хочешь боясь что бросят но всё равно хочу признаться так как уже не могу терпеть ты мне нравишься очень очень сильно я люблю тебя всей душой и сердцем И хочу спросить Это взаимно?", "visual": "10", "last": true}
+];
+
+const grid = document.getElementById('grid');
+const modal = document.getElementById('modal');
+const letterVisual = document.getElementById('letterVisual');
+const letterTitle = document.getElementById('letterTitle');
+const letterMessage = document.getElementById('letterMessage');
+const letterActions = document.getElementById('letterActions');
+const closeBtn = document.getElementById('close');
+const toast = document.getElementById('toast');
+const progress = document.getElementById('progress');
+const counter = document.getElementById('counter');
+const openAllBtn = document.getElementById('openAllBtn');
+const languagesModal = document.getElementById('languagesModal');
+const languagesList = document.getElementById('languagesList');
+const closeLanguages = document.getElementById('closeLanguages');
+const closeLanguagesBtn = document.getElementById('closeLanguagesBtn');
+
+let openedCards = new Set();
+
+function updateProgress() {
+  const count = openedCards.size;
+  progress.style.width = (count / 10 * 100) + '%';
+  counter.textContent = `Открыто: ${count} из 10`;
+  
+  if (count === 10) {
+    openAllBtn.classList.add('show');
+  } else {
+    openAllBtn.classList.remove('show');
+  }
+}
+
+function renderCards() {
+  grid.innerHTML = '';
+  cards.forEach((card, index) => {
+    const cardEl = document.createElement('div');
+    cardEl.className = 'card' + (card.last ? ' last' : '');
+    cardEl.dataset.index = index;
+
+    if (card.last) {
+      cardEl.innerHTML = `
+        <div class="card-visual">${card.visual}</div>
+        <div class="last-copy">
+          <h2>${card.title}</h2>
+          <p>Нажми, чтобы узнать</p>
+        </div>
+      `;
+    } else {
+      cardEl.innerHTML = `
+        <div class="card-visual">${card.visual}</div>
+        <h2>${card.title}</h2>
+        <div class="small">нажми, чтобы открыть</div>
+      `;
+    }
+
+    cardEl.addEventListener('click', () => openCard(card, index));
+    grid.appendChild(cardEl);
+  });
+}
+
+function openCard(card, index) {
+  if (!openedCards.has(index)) {
+    openedCards.add(index);
+    updateProgress();
+  }
+
+  letterVisual.textContent = card.visual;
+  letterTitle.textContent = card.title;
+  letterMessage.textContent = card.message;
+
+  if (card.last) {
+    letterActions.innerHTML = `
+      <div class="answers">
+        <button class="answer yes" id="yesBtn">Да</button>
+        <button class="answer no" id="noBtn">Нет</button>
+      </div>
+    `;
+    document.getElementById('yesBtn').addEventListener('click', () => {
+      modal.classList.remove('show');
+      toast.classList.add('show');
+    });
+    document.getElementById('noBtn').addEventListener('click', () => {
+      modal.classList.remove('show');
+      letterVisual.textContent = '';
+      letterTitle.textContent = 'Оу...';
+      letterMessage.textContent = 'Ну ладно, мы сможем остаться друзьями?';
+      letterActions.innerHTML = `<button class="next" id="closeFriendBtn">Закрыть</button>`;
+      document.getElementById('closeFriendBtn').addEventListener('click', () => {
+        modal.classList.remove('show');
+      });
+      modal.classList.add('show');
+    });
+  } else {
+    letterActions.innerHTML = `<button class="next" id="nextBtn">Дальше</button>`;
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      modal.classList.remove('show');
+      const nextIndex = index + 1;
+      if (nextIndex < cards.length) {
+        openCard(cards[nextIndex], nextIndex);
+      }
+    });
+  }
+
+  modal.classList.add('show');
+}
+
+closeBtn.addEventListener('click', () => {
+  modal.classList.remove('show');
+});
+
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) {
+    modal.classList.remove('show');
+  }
+});
+
+toast.addEventListener('click', (e) => {
+  if (e.target === toast) {
+    toast.classList.remove('show');
+  }
+});
+
+// Кнопка "Открыть" — показывает 100 языков
+openAllBtn.addEventListener('click', () => {
+  // Заполняем список
+  languagesList.innerHTML = '';
+  loveTranslations.forEach((item, index) => {
+    const div = document.createElement('div');
+    div.className = 'language-item';
+    div.textContent = `${index + 1}. ${item}`;
+    languagesList.appendChild(div);
+  });
+  languagesModal.classList.add('show');
+});
+
+closeLanguages.addEventListener('click', () => {
+  languagesModal.classList.remove('show');
+});
+closeLanguagesBtn.addEventListener('click', () => {
+  languagesModal.classList.remove('show');
+});
+languagesModal.addEventListener('click', (e) => {
+  if (e.target === languagesModal) {
+    languagesModal.classList.remove('show');
+  }
+});
+
+// ===== СНЕГ ИЗ СЕРДЕЧЕК =====
+function createHeartSnow() {
+  const container = document.getElementById('heart-snow');
+  const heartsCount = 30;
+
+  for (let i = 0; i < heartsCount; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'heart-flake';
+    heart.textContent = '♥';
+    
+    const size = Math.random() * 20 + 10;
+    const left = Math.random() * 100;
+    const duration = Math.random() * 10 + 8;
+    const delay = Math.random() * 15;
+    const opacity = Math.random() * 0.5 + 0.2;
+    
+    heart.style.fontSize = size + 'px';
+    heart.style.left = left + '%';
+    heart.style.animationDuration = duration + 's';
+    heart.style.animationDelay = delay + 's';
+    heart.style.opacity = opacity;
+    
+    container.appendChild(heart);
+  }
+}
+
+createHeartSnow();
+renderCards();
+updateProgress();
+</script>
+</body>
+</html>
